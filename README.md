@@ -30,7 +30,9 @@ Raw experimental data: Science Data Bank, [10.57760/sciencedb.01cuc](https://doi
 
 ## 2. Requirements
 
-* MATLAB **R2019b** or newer. No toolbox is required beyond base MATLAB.
+* MATLAB **R2020a** or newer (`cdi_two.m` writes the convergence curve with
+  `exportgraphics`, introduced in R2020a). No toolbox is required beyond base
+  MATLAB unless you enable the GPU path.
 * RAM: **>= 32 GB** for the 2048 x 2048 reconstructions (the engine keeps several
   complex single matrices of that size).
 * GPU: optional. With a CUDA-capable GPU (and the Parallel Computing Toolbox) the
