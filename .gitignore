@@ -1,0 +1,19 @@
+# MATLAB
+*.asv
+*.m~
+slprj/
+codegen/
+
+# reconstruction inputs and outputs (unzip the ScienceDB archives locally)
+data/
+results/
+figures/
+*.mat
+*.fig
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+__MACOSX/
+*.swp
+__pycache__/

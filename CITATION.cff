@@ -1,0 +1,62 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the manuscript below and the archived code release; cite the data record as well when using the raw data."
+title: "Reconstruction and analysis code for: Simultaneous multi-order ptychography for joint characterization of linear and nonlinear optical responses"
+type: software
+version: 1.0.0
+date-released: 2026-12-02
+license: MIT
+authors:
+  - family-names: Deng
+    given-names: Yimin
+    orcid: "https://orcid.org/0000-0001-5150-424X"
+    email: dymd@hust.edu.cn
+    affiliation: "School of Physics and Wuhan National Laboratory for Optoelectronics, Huazhong University of Science and Technology, Wuhan 430074, China"
+  - family-names: Cao
+    given-names: Wei
+    orcid: "https://orcid.org/0000-0003-3354-711X"
+    email: weicao@hust.edu.cn
+    affiliation: "School of Physics and Wuhan National Laboratory for Optoelectronics, Huazhong University of Science and Technology, Wuhan 430074, China"
+keywords:
+  - ptychography
+  - quantitative phase imaging
+  - third-harmonic generation
+  - nonlinear susceptibility
+  - BBO crystal
+  - phase retrieval
+references:
+  - type: article
+    title: "Simultaneous multi-order ptychography for joint characterization of linear and nonlinear optical responses"
+    authors:
+      - family-names: Deng
+        given-names: Yimin
+      - family-names: Cao
+        given-names: Wei
+    journal: "Optics and Lasers in Engineering"
+    status: submitted
+    notes: "Manuscript OLEN-D-26-03252"
+  - type: dataset
+    title: "Raw diffraction data for: Simultaneous multi-order ptychography for joint characterization of linear and nonlinear optical responses"
+    doi: 10.57760/sciencedb.01cuc
+    license: CC-BY-4.0
+    notes: "Science Data Bank; DOI is reserved and becomes resolvable once the record passes moderation"
+  - type: article
+    title: "Robust phase unwrapping for MR temperature imaging using a magnitude-sorted list, multi-clustering algorithm"
+    authors:
+      - family-names: Maier
+        given-names: Florian
+      - family-names: Fuentes
+        given-names: David
+      - family-names: Weinberg
+        given-names: Jeffrey S.
+      - family-names: Hazle
+        given-names: John D.
+      - family-names: Stafford
+        given-names: R. Jason
+    journal: "Magnetic Resonance in Medicine"
+    volume: 73
+    issue: 4
+    start: 1662
+    end: 1668
+    year: 2015
+    doi: 10.1002/mrm.25279
+    notes: "Required citation for sunwrap.m; see NOTICE.md"
