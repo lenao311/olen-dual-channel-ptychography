@@ -7,10 +7,13 @@ function run_dataset(name, varargin)
 %   run_dataset('20251118_82_focus_4', 'Loop', 5, 'GPU', 0)   % quick CPU trial
 %   run_dataset('20251118_82_focus_4', 'DryRun', true)        % check inputs only
 %
-%   Input layout (unzip the ScienceDB archives into one root):
-%       <DataRoot>/<name>/set.txt
-%       <DataRoot>/<name>/<k>/data/<i>.mat          variable: data
-%       <DataRoot>/<name>/<k>/background/<i>.mat    variable: background
+%   Input layout (unzip the ScienceDB archives into one root; every archive
+%   unpacks to <DataRoot>/<name>/ with the three siblings below):
+%       <DataRoot>/<name>/<recon>/<k>/data/<i>.mat        variable: data
+%       <DataRoot>/<name>/<recon>/<k>/background/<i>.mat  variable: background
+%       <DataRoot>/<name>/circ_<suffix>/<k>/Mosaic_*.tif  empty-beam reference
+%       <DataRoot>/<name>/<recon>.txt                     scan positions, 1 column
+%   <recon>, circ_<suffix> and the text file are looked up in DATASET_CONFIG.
 %
 %   Output (written by cdi_two.m):
 %       <OutRoot>/<name>/<prefix>_recoveredobject.mat   and 4 sibling files
@@ -36,18 +39,34 @@ function run_dataset(name, varargin)
     % ---- input checks (fail fast, before the expensive part) ----
     assert(exist(dataDir, 'dir') == 7, 'run_dataset:noData', ...
         'Dataset directory not found: %s', dataDir);
-    assert(exist(fullfile(dataDir, 'set.txt'), 'file') == 2, 'run_dataset:noSet', ...
-        'Missing scan-position file: %s', fullfile(dataDir, 'set.txt'));
+    reconDir = fullfile(dataDir, cfg.reconDir);
+    circDir  = fullfile(dataDir, cfg.circDir);
+    posFile  = fullfile(dataDir, cfg.posFile);
+    assert(exist(reconDir, 'dir') == 7, 'run_dataset:noRecon', ...
+        'Diffraction folder not found: %s', reconDir);
+    assert(exist(circDir, 'dir') == 7, 'run_dataset:noCirc', ...
+        'Reference-beam folder not found: %s', circDir);
+    assert(exist(posFile, 'file') == 2, 'run_dataset:noPos', ...
+        'Missing scan-position file: %s', posFile);
 
-    d = dir(dataDir);
+    d = dir(reconDir);
     d = d([d.isdir] & ~ismember({d.name}, {'.', '..'}));
     if isempty(d)
-        error('run_dataset:noExposures', 'No exposure sub-folders in %s', dataDir);
+        error('run_dataset:noExposures', 'No exposure sub-folders in %s', reconDir);
+    end
+    c = dir(circDir);
+    c = c([c.isdir] & ~ismember({c.name}, {'.', '..'}));
+    if numel(c) ~= numel(d)
+        error('run_dataset:exposureMismatch', ...
+            '%d exposure folders in %s but %d in %s', numel(d), reconDir, numel(c), circDir);
     end
 
     % ---- report ----
     fprintf('\n== %s ==\n', o.name);
-    fprintf('   data      : %s\n', dataDir);
+    fprintf('   dataset   : %s\n', dataDir);
+    fprintf('   recon     : %s\n', reconDir);
+    fprintf('   reference : %s\n', circDir);
+    fprintf('   positions : %s\n', posFile);
     fprintf('   exposures : %d sub-folders\n', numel(d));
     fprintf('   detector  : %d x %d, pixel %.2f um, z = %.4f m\n', ...
             cfg.M, cfg.N, cfg.pixelsize*1e6, cfg.finallyz);

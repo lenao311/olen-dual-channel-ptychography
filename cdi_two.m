@@ -1,11 +1,20 @@
-%% cdi_two.m - 双通道 rPIE 重建（论文公开版，OLEN-D-26-03252）
+%% cdi_two.m - dual-channel rPIE reconstruction (published version, OLEN-D-26-03252)
 %
-% 用法一（推荐）：run_dataset('20251118_82_focus_4')
-% 用法二：改下面 SET_NAME 后直接运行本脚本
+% Usage 1 (recommended):  run_dataset('20251118_82_focus_4')
+% Usage 2: set SET_NAME below and run this script directly.
 %
-% 输入：DATA_ROOT/SET_NAME/{set.txt, <k>/data/*.mat, <k>/background/*.mat}
-% 输出：OUT_ROOT/SET_NAME/<prefix>_recoveredobject.mat 等 5 个文件
+% Data layout (after unzipping the ScienceDB record 10.57760/sciencedb.01cuc):
+%   DATA_ROOT/SET_NAME/
+%       <recon>/                   <- cfg.reconDir : diffraction data
+%           <exp>/data/1.mat ...   (variable: data)
+%           <exp>/background/1.mat (variable: background)
+%       circ_<suffix>/             <- cfg.circDir : empty-beam reference
+%           <exp>/Mosaic_1_k.tif, <exp>/Mosaic_2_k.tif
+%       <recon>.txt                <- cfg.posFile : one-column scan positions [um],
+%                                     N-1 rows (the first scan point is omitted)
+% Output: OUT_ROOT/SET_NAME/<prefix>_recoveredobject.mat and 4 more files
 % -------------------------------------------------------------------------
+
 if ~exist('SET_NAME','var')
     clear; clc; close all;
     DATA_ROOT = fullfile(pwd,'data');
@@ -15,21 +24,30 @@ end
 if ~exist('RECON_LOOP','var'), RECON_LOOP = 100; end
 if ~exist('RECON_GPU','var'),  RECON_GPU  = [];  end
 
-path = fullfile(DATA_ROOT, SET_NAME);
-assert(exist(path,'dir')==7, 'cdi_two:noData', '数据目录不存在: %s', path);
-assert(exist(fullfile(path,'set.txt'),'file')==2, 'cdi_two:noSet', ...
-       '缺少扫描位置文件: %s', fullfile(path,'set.txt'));
-
 cfg = dataset_config(SET_NAME);
+
+% The three paths every dataset needs.  In the original acquisition the
+% reference mosaics lived next to the diffraction data; the archived layout
+% keeps them side by side at the dataset level.
+datasetDir = fullfile(DATA_ROOT, SET_NAME);
+reconDir   = fullfile(datasetDir, cfg.reconDir);   % diffraction data  (was: path)
+circDir    = fullfile(datasetDir, cfg.circDir);    % empty-beam ref    (was: datapath)
+posFile    = fullfile(datasetDir, cfg.posFile);    % scan positions
+
+assert(exist(reconDir,'dir')==7, 'cdi_two:noRecon', 'Diffraction folder not found: %s', reconDir);
+assert(exist(circDir,'dir')==7,  'cdi_two:noCirc',  'Reference-beam folder not found: %s', circDir);
+assert(exist(posFile,'file')==2, 'cdi_two:noPos',   'Scan-position file not found: %s', posFile);
+
 lambda  = cfg.lambda;
 lambda2 = cfg.lambda2;
 year    = cfg.year;
 
-%% 几何参数（逐数据集查表，见 dataset_config.m）
+%% Geometry (per dataset, see dataset_config.m)
 M         = cfg.M;
 N         = cfg.N;
 pixelsize = cfg.pixelsize;
 finallyz  = cfg.finallyz;
+
 
 %% 折射率与相位失配：仍按倍频波长区分，与几何参数判据无关
 if lambda2 == 266e-9
@@ -51,12 +69,12 @@ resolution = lambda*finallyz/M/pixelsize;
 deltx=lambda*finallyz/M/pixelsize;
 delty=lambda*finallyz/N/pixelsize;
 k1=2*pi/lambda2;
-resolution2 = lambda2*finallyz/2048/pixelsize;
+resolution2 = lambda2*finallyz/N/pixelsize;
 deltx2=lambda2*finallyz/2048/pixelsize;
 delty2=lambda2*finallyz/2048/pixelsize;
     
 
-datapath = dir(path);    %%%%参考光斑与衍射图在同一目录
+datapath = dir(circDir);    %%%% empty-beam reference mosaics (<exp>/Mosaic_*.tif)
 [dataall1 , backgroundall] = read_data(datapath);
 [datafinally,datafinallysave] = stitch_data(63700, dataall1, backgroundall);    %%%%输入最低曝光强度
 datafinally = abs(datafinally);
@@ -69,8 +87,43 @@ data_probe=sqrt(data_probe);
 % figure;imagesc(log(data_probe));
 
 
-%% 数据读取与拼接
-%%%% 逐曝光读取 data/ 与 background/，拼接到 M x N 探测器面
+%% 数据读取
+% 
+% datapath = dir('F:\YQJ\2023.8.19\1\0.04');    %%%%数据路径
+% 
+% %dataall = read_ePIEdata(datapath);
+% dataall = read_ePIEdataonly(datapath,2040,2048);
+% 
+% max(max(max(dataall))) %检验是否过曝
+% 
+% %% 数据存储
+% 
+% datapath = dir('F:\YQJ\2023.8.19\1');    %%%%数据路径
+% ptychography_tomat(datapath);
+
+% %% mat数据读取
+% 
+% allpath = dir('C:\Users\Administrator\Desktop\image');
+% dataall = ptychography_matread(allpath,2048,2048);
+
+
+% path = 'D:\dym\20230930\48_focus_2';
+% datapath = dir(string(path) + '\0.01');    %%%%数据路径 
+% 
+% %dataall = read_ePIEdata(datapath);
+% dataall1 = read_ePIEdataonly_noshutter(datapath,2048,2048);
+% 
+% max(max(max(dataall1)))
+
+
+% ptychography_tomat_noshutter(datapath);
+% ptychography_tomat_noshutter_singleBG(11,0,dir(path));
+
+
+
+path = reconDir;
+% mean_background(dir(path))
+% dataall = ptychography_stitchmat(dir(path),M,N,65000) ;
 dataall = ptychography_stitchmat_singleBG(dir(path),M,N,65000) ;
 if M == 2040
     dataall = dataall(:,1:2040,:); 
@@ -80,10 +133,31 @@ end
 
  
 % dataall = dataall(:,1:2048,:);
-%%%% 重建前不逐帧显示（调试时可打开下面注释掉的循环）
-% for i = 1:size_data
-%     imagesc(log(dataall(:,:,i))); title(i); colorbar; pause(0.01)
-% end
+for i = 1:size_data
+    imagesc(log(dataall(:,:,i)))
+    title(i)
+     colorbar
+    pause(0.01)
+end
+
+
+filename = 'F:\dym\20251025\800_focus_2.gif';
+delayTime = 0.001;
+loopCount = Inf;
+for i = 1:size_data
+    figure(1);clf;
+    imagesc(log(dataall(:,:,i)))
+    title(i)
+    drawnow;
+    frame = getframe(gcf);
+    img = frame2im(frame);
+    [imgInd,cmap] = rgb2ind(img,256);
+    if  i == 1
+        imwrite(imgInd,cmap,filename,'gif','LoopCount',loopCount,'DelayTime',delayTime);
+    else
+        imwrite(imgInd,cmap,filename,'gif','WriteMode','append','DelayTime',delayTime);
+    end
+end
 
 % 
 
@@ -134,7 +208,7 @@ end
 % finallyz_n = [0.051,0.051];
 finallyz_n = [finallyz,finallyz];
 % finallyz_n = [0.07,0.07];
-Step = load(fullfile(path,'set.txt'));
+Step = load(posFile);
 STEP=round(Step.*1e-6./deltx) +steplength; %800nm步长
 STEP2=round(Step.*1e-6./deltx2) +steplength2;  %400nm步长
 step1=max(max(STEP));
@@ -157,7 +231,7 @@ phi2=exp(1i*k1*R2/(2*finallyz_n(2)));
 % phi=1;           %傅里叶区
 % phi2=1;
 % phi=ones(M,N);
-loop = RECON_LOOP ;   %%%%迭代次数（run_dataset 可覆盖）
+loop = RECON_LOOP ;   %%%% iterations (run_dataset may override)
 a = 0.75;    %%%%设置遗忘因子，用以影响迭代速度，0-1之间，过低会增加新预测的重要性，过高会增加当前分布的重要性
 b = 0.6;
 circleprobe=1;    %%%%猜测探针的半径
@@ -168,8 +242,6 @@ if isempty(RECON_GPU)
 else
     use_gpu = logical(RECON_GPU);
 end
-fprintf('[cdi_two] %s: %dx%d, lambda %.0f/%.0f nm, GPU=%d, loop=%d\n', ...
-        SET_NAME, M, N, lambda*1e9, lambda2*1e9, use_gpu, loop);
 
 [recoveredobject,recoveredlight,recoveredobject2,recoveredlight2,ESE] = rPIE_0918_two(dataall,steplength,steplength2,step1,step2,loop,a,b,radius,radius2,phi,phi2,pos,pos2,data_probe,resolution,resolution2,lambda,lambda2,use_gpu);
 if use_gpu
@@ -181,10 +253,7 @@ if use_gpu
 end
 % [recoveredobject,recoveredlight,recoveredobject2,recoveredlight2,ESE] =rPIE_0926_two(dataall,step1,step2,loop,a,b,radius,radius2,phi,phi2,pos,pos2,data_probe,resolution,resolution2);
 % 文件名前缀：由 steplength,radius,steplength2,radius2 四参数拼接(当前为 8,58,24,47 -> 8582447)
-% 保存到 OUT_ROOT/SET_NAME/ 下，文件名前缀 = steplength+radius+steplength2+radius2
-filePrefix = sprintf('%d%d%d%d', steplength, radius, steplength2, radius2);
-[pathParent, pathName] = fileparts(path);
-[~, dateName] = fileparts(pathParent);    % 日期文件夹名, 如 20251103
+% 保存到 F:\dym\data\<日期>_<focus>_data\ 下，文件名为 8582447_recoveredobject.mat 等
 saveDataDir = fullfile(OUT_ROOT, SET_NAME);
 if ~exist(saveDataDir,'dir'), mkdir(saveDataDir); end
 save(fullfile(saveDataDir,[filePrefix,'_recoveredobject.mat']),'recoveredobject')
@@ -226,4 +295,3 @@ exportgraphics(hESE, fullfile(saveDataDir,[filePrefix,'_ESE.pdf']), ...
 fprintf('ESE: %d 次迭代, %.4f -> %.4f (降幅 %.1f%%), 已保存 %s\n', ...
         numel(ese_v), ese_v(1), ese_v(end), ...
         100*(ese_v(1)-ese_v(end))/ese_v(1), ...
-        fullfile(saveDataDir,[filePrefix,'_ESE.png']));

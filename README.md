@@ -40,15 +40,35 @@ Raw experimental data: Science Data Bank, [10.57760/sciencedb.01cuc](https://doi
   pass `'GPU', 0`.
 * Disk: allow ~2 GB per dataset for the `*.mat` outputs.
 
+## 2b. Data layout expected by the code
+
+Each archived dataset (see `dataset_config.m` for the folder names per set):
+
+| Path | Content |
+|---|---|
+| `<dataset>/<recon>/<exp>/data/<i>.mat` | single raw frame, variable `data` |
+| `<dataset>/<recon>/<exp>/background/1.mat` | background frame of that exposure, variable `background` |
+| `<dataset>/circ_<suffix>/<exp>/Mosaic_1_k.tif` | empty-beam reference, signal (20 frames) |
+| `<dataset>/circ_<suffix>/<exp>/Mosaic_2_k.tif` | empty-beam reference, background (20 frames) |
+| `<dataset>/<recon>.txt` | scan positions, one column in um, `N-1` rows (first point omitted) |
+
+`<exp>` is an exposure time such as `0.025`, `0.151`, `0.751`. The 2025 sets
+have 441 frames (`21 x 21`) per exposure on a `2048 x 2048` detector; the two
+2023 sets have 729 frames (`27 x 27`) on `2040 x 2048`. The reference mosaics
+are averaged and merged into the empty-beam amplitude used during the first 20
+iterations; they are not part of the object reconstruction itself.
+
 ## 3. Quick start
 
 ```matlab
 % 1. unzip the ScienceDB archives into one root, e.g. ./data
-%    resulting layout:
-%      data/20251118_82_focus_4/set.txt
-%      data/20251118_82_focus_4/1/data/1.mat   (variable: data)
-%      data/20251118_82_focus_4/1/background/1.mat (variable: background)
-%      ...
+%    every archive unpacks to a single dataset folder with three siblings:
+%      data/20251118_82_focus_4/82_focus_4/0.025/data/1.mat ... 441.mat   (data)
+%      data/20251118_82_focus_4/82_focus_4/0.025/background/1.mat (background)
+%      data/20251118_82_focus_4/82_focus_4/{0.151, 0.751}/...  (3 exposures)
+%      data/20251118_82_focus_4/circ_82_4/0.025/Mosaic_1_1.tif ... (reference)
+%      data/20251118_82_focus_4/82_focus_4.txt   (scan positions, one column)
+%    the folder names are looked up per dataset in dataset_config.m
 
 % 2. add this folder to the MATLAB path
 addpath('/path/to/this/repo');

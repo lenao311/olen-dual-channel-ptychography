@@ -1,32 +1,55 @@
-function [dataall,backgroundall] = read_data(temp1)
+function [dataall, backgroundall] = read_data(temp1)
+%READ_DATA  Average the empty-beam reference mosaics of every exposure.
+%
+%   TEMP1 is the output of dir(<dataset>/circ_<suffix>): one sub-folder per
+%   exposure (e.g. 0.025, 0.151, 0.751), each holding
+%       Mosaic_1_1.tif ... Mosaic_1_k.tif   reference signal
+%       Mosaic_2_1.tif ... Mosaic_2_k.tif   reference background
+%
+%   DATAALL, BACKGROUNDALL are M x N x nExposure arrays.  Every plane is the
+%   mean of the k mosaics recorded for that exposure.  Mosaics are read with
+%   fullfile(), so the routine is portable across operating systems.
 
-%%%%%%%%%%temp1为图片路径，注意文件夹中衍射图样文件夹名字应包含数字，而没有其他包含数字的文件夹
-
-% temp1 = dir('E:\刘瑞凡\数据\实验\22.04.14\2\2048');    %%%%设置输入路径
-temp2 = length(temp1)-2;     %%%%输入路径文件数
-temp3 = 0;
-clear temp6
-for i = 1:temp2
-    temp4 = temp1(i+2).name;    %%%%输入路径中的文件名
-    temp5 = sum(isstrprop(temp4,'digit'));    %%%%判断是否为含有数字文件夹
-    if temp5 ~= 0  && isfolder([temp1(i+2).folder '\' temp1(i+2).name])  %%%%含有数字的文件夹则保存
-        temp3 = temp3 + 1 ;    %%%%数字路径计数
-        temp6(temp3,1:2) = [str2double(temp1(i+2).name),i+2];    %%%%保存数字文件名信息
+exposure = {};
+for i = 1:numel(temp1)
+    if ~temp1(i).isdir
+        continue
     end
+    nm = temp1(i).name;
+    if any(strcmp(nm, {'.', '..'})) || ~any(isstrprop(nm, 'digit'))
+        continue
+    end
+    exposure{end+1} = nm; %#ok<AGROW>
 end
+assert(~isempty(exposure), 'read_data:noExposure', ...
+       'No exposure folder found under %s', temp1(1).folder);
 
+[~, order] = sort(cellfun(@str2double, exposure));   % sort by exposure value
+exposure = exposure(order);
 
-temp7 = sortrows(temp6,1);    %%%%按曝光时间排序
-[M,N] = size(imread([temp1(temp7(1,2)).folder '\' temp1(temp7(1,2)).name '\Mosaic_1_1.tif']));
-dataall = zeros(M,N,temp3);
-backgroundall = zeros(M,N,temp3);
+rootDir = temp1(1).folder;
+nExp = numel(exposure);
+for ii = 1:nExp
+    expDir = fullfile(rootDir, exposure{ii});
+    sig = dir(fullfile(expDir, 'Mosaic_1_*.tif'));
+    bkg = dir(fullfile(expDir, 'Mosaic_2_*.tif'));
+    assert(~isempty(sig), 'read_data:noMosaic', ...
+           'No Mosaic_1_*.tif in %s', expDir);
+    assert(numel(sig) == numel(bkg), 'read_data:mosaicMismatch', ...
+           '%d signal but %d background mosaics in %s', numel(sig), numel(bkg), expDir);
 
-for ii = 1:temp3    %%%%将数据进行求和取平均
-    for iii = 1:(length(dir([temp1(temp7(ii,2)).folder '\' temp1(temp7(ii,2)).name]))-2)/2    %%%%该路径下的文件数
-        dataall(:,:,ii) = dataall(:,:,ii) + double(imread([temp1(temp7(ii,2)).folder '\' temp1(temp7(ii,2)).name '\Mosaic_1_' num2str(iii) '.tif']));
-        backgroundall(:,:,ii) = backgroundall(:,:,ii) + double(imread([temp1(temp7(ii,2)).folder '\' temp1(temp7(ii,2)).name '\Mosaic_2_' num2str(iii) '.tif']));
-        [ii,iii]
+    acc1 = 0;
+    acc2 = 0;
+    for k = 1:numel(sig)
+        acc1 = acc1 + double(imread(fullfile(expDir, sig(k).name)));
+        acc2 = acc2 + double(imread(fullfile(expDir, bkg(k).name)));
     end
-    dataall(:,:,ii) = dataall(:,:,ii)/iii;
-    backgroundall(:,:,ii) = backgroundall(:,:,ii)/iii;
+    if ii == 1
+        [M, N] = size(acc1);
+        dataall       = zeros(M, N, nExp);
+        backgroundall = zeros(M, N, nExp);
+    end
+    dataall(:,:,ii)       = acc1 / numel(sig);
+    backgroundall(:,:,ii) = acc2 / numel(sig);
+end
 end
