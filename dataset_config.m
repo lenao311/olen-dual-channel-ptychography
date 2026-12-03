@@ -1,6 +1,18 @@
 function cfg = dataset_config(name)
 %DATASET_CONFIG  Acquisition and reconstruction parameters for each dataset.
 %
+%   Every dataset folder on disk has three siblings, and the three path fields
+%   below point at them (see README section 2b for the full listing):
+%
+%       DATA_ROOT/<name>/<reconDir>/<exp>/data/<i>.mat        variable: data
+%       DATA_ROOT/<name>/<reconDir>/<exp>/background/1.mat    variable: background
+%       DATA_ROOT/<name>/<circDir>/<exp>/Mosaic_1_k.tif       reference signal
+%       DATA_ROOT/<name>/<circDir>/<exp>/Mosaic_2_k.tif       reference background
+%       DATA_ROOT/<name>/<posFile>                            scan positions, 1 column
+%
+%   If an archive is unpacked under another name, change it here only; the
+%   scripts never hard-code a folder name.
+%
 %   cfg = dataset_config('20251118_82_focus_4')
 %
 %   Every field below is the value used for the corresponding measurement in

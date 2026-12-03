@@ -40,35 +40,122 @@ Raw experimental data: Science Data Bank, [10.57760/sciencedb.01cuc](https://doi
   pass `'GPU', 0`.
 * Disk: allow ~2 GB per dataset for the `*.mat` outputs.
 
-## 2b. Data layout expected by the code
+## 2b. Data layout and paths (read this before running)
 
-Each archived dataset (see `dataset_config.m` for the folder names per set):
+The six archives on ScienceDB (`10.57760/sciencedb.01cuc`) unzip into six
+folders named after the measurement, and **each folder holds the same three
+siblings**: the diffraction frames, the empty-beam reference and the scan
+positions. Nothing else is needed.
 
-| Path | Content |
-|---|---|
-| `<dataset>/<recon>/<exp>/data/<i>.mat` | single raw frame, variable `data` |
-| `<dataset>/<recon>/<exp>/background/1.mat` | background frame of that exposure, variable `background` |
-| `<dataset>/circ_<suffix>/<exp>/Mosaic_1_k.tif` | empty-beam reference, signal (20 frames) |
-| `<dataset>/circ_<suffix>/<exp>/Mosaic_2_k.tif` | empty-beam reference, background (20 frames) |
-| `<dataset>/<recon>.txt` | scan positions, one column in um, `N-1` rows (first point omitted) |
+```
+<DataRoot>/                              <- the folder you unzip into
+└── 20251118_82_focus_4/                 <- SET_NAME (identical to the archive name)
+    ├── 82_focus_4/                      <- cfg.reconDir : diffraction frames
+    │   ├── 0.025/                       <- exposure (folder name = exposure time)
+    │   │   ├── data/1.mat ... 441.mat   <- variable "data",  single frame each
+    │   │   └── background/1.mat         <- variable "background", one per exposure
+    │   ├── 0.151/  ...
+    │   └── 0.751/  ...
+    ├── circ_82_4/                       <- cfg.circDir : empty-beam reference
+    │   ├── 0.025/Mosaic_1_1.tif ... Mosaic_1_20.tif   (reference signal)
+    │   ├── 0.025/Mosaic_2_1.tif ... Mosaic_2_20.tif   (reference background)
+    │   ├── 0.151/  ...  └── 0.751/  ...
+    ├── 82_focus_4.txt                   <- cfg.posFile : scan positions
+    ├── README.md                        (per-archive notes, not read by the code)
+    └── FILES.txt                        (file list + md5, not read by the code)
+```
 
-`<exp>` is an exposure time such as `0.025`, `0.151`, `0.751`. The 2025 sets
-have 441 frames (`21 x 21`) per exposure on a `2048 x 2048` detector; the two
-2023 sets have 729 frames (`27 x 27`) on `2040 x 2048`. The reference mosaics
-are averaged and merged into the empty-beam amplitude used during the first 20
-iterations; they are not part of the object reconstruction itself.
+The scan-position file is plain text, **one column, in um, `N-1` rows**: the
+first scan point is not written, `set_pos.m` rebuilds the full `n x n` grid from
+the step sizes. 441 frames correspond to a `21 x 21` scan, 729 to `27 x 27`.
+
+The 2025 sets store `2048 x 2048` frames; the two 2023 sets store
+`2040 x 2048` frames and `cdi_two.m` keeps the first 2040 columns, so the
+reconstruction plane is `2040 x 2040`.
+
+### Folder names per dataset
+
+`dataset_config.m` is the single source of truth for these names. If an archive
+is unpacked under a different name, edit that file (not the scripts).
+
+| `SET_NAME` (folder) | `reconDir` | `circDir` | `posFile` | exposures | frames / exposure | detector |
+|---|---|---|---|---|---|---|
+| `20230930_48_focus_1` | `48_focus_1` | `circ_48` | `48_focus_1.txt` | 0.01 / 0.06 / 0.31 | 729 | 2040 x 2048 |
+| `20231017_48_focus_2` | `48_focus_2` | `circ_48_2` | `48_focus_2.txt` | 0.01 / 0.06 / 0.31 | 729 | 2040 x 2048 |
+| `20251106_400_focus_1` | `400_focus_1` | `circ_400` | `400_focus_1.txt` | 0.015 / 0.091 / 0.451 | 441 | 2048 x 2048 |
+| `20251106_84_focus_2` | `84_focus_2` | `circ_84_2` | `84_focus_2.txt` | 0.012 / 0.072 / 0.361 | 441 | 2048 x 2048 |
+| `20251118_82_focus_4` | `82_focus_4` | `circ_82_4` | `82_focus_4.txt` | 0.025 / 0.151 / 0.751 | 441 | 2048 x 2048 |
+| `20251119_82_focus_3` | `82_focus_3` | `circ_82_3` | `82_focus_3.txt` | 0.025 / 0.151 / 0.751 | 441 | 2048 x 2048 |
+
+### How the paths are resolved
+
+Nothing is hard-coded. `run_dataset` and `cdi_two.m` build every path from three
+values:
+
+```
+datasetDir = fullfile(DataRoot, SET_NAME)                  % the unzipped folder
+reconDir   = fullfile(datasetDir, cfg.reconDir)            % diffraction frames
+circDir    = fullfile(datasetDir, cfg.circDir)             % empty-beam reference
+posFile    = fullfile(datasetDir, cfg.posFile)             % scan positions
+```
+
+`DataRoot` defaults to `./data` and is set with `run_dataset(..., 'DataRoot', ...)`.
+The three folder names come from `dataset_config(SET_NAME)`. The reconstruction
+stops immediately with a clear message if any of them is missing.
+
+### Unzip
+
+```bash
+mkdir -p data && cd data
+unzip 'OLEN_D26_03252_raw_*.zip'          # macOS / Linux
+# PowerShell:  Expand-Archive .\OLEN_D26_03252_raw_20251118_82_focus_4.zip -DestinationPath .\data
+```
+
+### Check the tree before reconstructing
+
+```matlab
+run_dataset('20251118_82_focus_4', 'DataRoot', './data', 'DryRun', true);
+```
+
+Expected output (seconds, nothing is reconstructed):
+
+```
+== 20251118_82_focus_4 ==
+   dataset   : ./data/20251118_82_focus_4
+   recon     : ./data/20251118_82_focus_4/82_focus_4
+   reference : ./data/20251118_82_focus_4/circ_82_4
+   positions : ./data/20251118_82_focus_4/82_focus_4.txt
+   exposures : 3 sub-folders
+   detector  : 2048 x 2048, pixel 11.00 um, z = 0.0510 m
+   wavelength: 800 / 266 nm (year 2025)
+   step/radius: 8/58 px (fund.), 24/47 (harm.) -> prefix 8582447
+   output    : ./results/20251118_82_focus_4
+```
+
+### If the tree does not match
+
+| Message | Meaning | Fix |
+|---|---|---|
+| `cdi_two:noRecon` / `run_dataset:noRecon` | `<dataset>/<reconDir>/` missing | check the unzipped folder name against the table above |
+| `cdi_two:noCirc` / `run_dataset:noCirc` | `<dataset>/circ_<suffix>/` missing | the archive must be unzipped whole, not only `<recon>/` |
+| `cdi_two:noPos` / `run_dataset:noPos` | `<dataset>/<recon>.txt` missing | the position file is a **sibling** of `<recon>/`, not inside it |
+| `run_dataset:exposureMismatch` | `<recon>/` and `circ_*/` hold different numbers of exposure folders | re-unzip that dataset |
+| `ptychography_stitchmat_singleBG:noFrames` | `<recon>/<exp>/data/` has no `*.mat` | incomplete copy or partial unzip |
+
+A quick manual check of one dataset is enough for all six:
+
+```bash
+ls data/20251118_82_focus_4                 # 82_focus_4  circ_82_4  82_focus_4.txt  README.md  FILES.txt
+ls data/20251118_82_focus_4/82_focus_4      # 0.025  0.151  0.751
+ls data/20251118_82_focus_4/circ_82_4/0.025 # Mosaic_1_*.tif  Mosaic_2_*.tif
+awk 'END{print NR}' data/20251118_82_focus_4/82_focus_4.txt   # 440 rows
+```
 
 ## 3. Quick start
 
 ```matlab
-% 1. unzip the ScienceDB archives into one root, e.g. ./data
-%    every archive unpacks to a single dataset folder with three siblings:
-%      data/20251118_82_focus_4/82_focus_4/0.025/data/1.mat ... 441.mat   (data)
-%      data/20251118_82_focus_4/82_focus_4/0.025/background/1.mat (background)
-%      data/20251118_82_focus_4/82_focus_4/{0.151, 0.751}/...  (3 exposures)
-%      data/20251118_82_focus_4/circ_82_4/0.025/Mosaic_1_1.tif ... (reference)
-%      data/20251118_82_focus_4/82_focus_4.txt   (scan positions, one column)
-%    the folder names are looked up per dataset in dataset_config.m
+% 1. unzip the six archives into one root, e.g. ./data
+%    (layout, folder names and troubleshooting: see section 2b)
 
 % 2. add this folder to the MATLAB path
 addpath('/path/to/this/repo');
