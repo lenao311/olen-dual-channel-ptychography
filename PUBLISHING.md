@@ -54,10 +54,18 @@ git push origin v1.0.0
 **A. GitHub 集成（不用 token，以后每次发 release 自动归档）**
 
 1. `https://zenodo.org` → 登录 → 右上头像 → **Settings** → **GitHub**
-2. 找到刚建的仓库 → 把开关拨到 **On**
-3. 回 GitHub → 仓库 → **Releases** → `Draft a new release` → 选标签 `v1.0.0` → 标题 `v1.0.0` → **Publish release**
+2. 找到 `lenao311/olen-dual-channel-ptychography` → 把开关拨到 **On**
+3. ⚠️ **Zenodo 只归档开关打开之后发布的 release**。仓库里现成的 `v1.0.0`（2026-12-03 已建）是开关打开之前发的，**不会被归档**；拨好开关后发一个新版本触发：
+   ```bash
+   cd ole/review/code_release
+   git commit --allow-empty -m "chore: trigger v1.0.1 Zenodo archive"
+   git tag -a v1.0.1 -m "v1.0.1"
+   git push origin main --tags
+   gh release create v1.0.1 --title "v1.0.1" --notes "Same content as v1.0.0; first release archived to Zenodo."
+   ```
 4. 等 1–2 分钟，Zenodo 的 `Settings → GitHub` 页面会出现该仓库的 **DOI 徽章**，点进去就是归档记录
 
+> 徽章给的是 **concept DOI**（指向全部版本）——正文引用它；版本 DOI 只指向某一快照。
 > 集成只归档**仓库归档时**的内容；`.gitignore` 里的东西不会进去（数据不会混进来，这是对的）。
 
 **B. 手动上传（不想授权 GitHub 时）**
