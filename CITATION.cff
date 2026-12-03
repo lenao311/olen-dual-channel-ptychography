@@ -4,6 +4,16 @@ title: "Reconstruction and analysis code for: Simultaneous multi-order ptychogra
 type: software
 version: 1.0.0
 date-released: 2026-12-02
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24767571"
+    description: "Zenodo concept DOI (always latest version)"
+  - type: doi
+    value: "10.5281/zenodo.24767572"
+    description: "Zenodo DOI of version 1.0.0"
+  - type: url
+    value: "https://zenodo.org/records/24767572"
+    description: "Zenodo record"
 license: MIT
 authors:
   - family-names: Deng
