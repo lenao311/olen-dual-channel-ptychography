@@ -35,7 +35,7 @@ git commit -m "Reconstruction and analysis code for OLEN-D-26-03252 (v1.0.0)"
 3. 建完后按页面给的地址推送：
 
 ```bash
-git remote add origin https://github.com/<你的账号>/olen-dual-channel-ptychography.git
+git remote add origin https://github.com/lenao311/olen-dual-channel-ptychography.git
 git push -u origin main
 ```
 
@@ -93,7 +93,7 @@ git tag -a v1.0.1 -m "Docs: add release DOI" && git push && git push origin v1.0
 The raw diffraction data supporting this study are openly available in the
 Science Data Bank at \url{https://doi.org/10.57760/sciencedb.01cuc}
 (CSTR: 31253.11.sciencedb.01cuc). The reconstruction and analysis code is
-available at \url{https://github.com/<account>/olen-dual-channel-ptychography}
+available at \url{https://github.com/lenao311/olen-dual-channel-ptychography}
 and archived at \url{https://doi.org/10.5281/zenodo.xxxxxxx}.
 ```
 
