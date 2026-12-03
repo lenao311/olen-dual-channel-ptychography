@@ -9,8 +9,11 @@ identifiers:
     value: "10.5281/zenodo.24767571"
     description: "Zenodo concept DOI (always latest version)"
   - type: doi
+    value: "10.5281/zenodo.24768502"
+    description: "Zenodo DOI of version 1.0.1"
+  - type: doi
     value: "10.5281/zenodo.24767572"
-    description: "Zenodo DOI of version 1.0.0 (superseded by 1.0.1)"
+    description: "Zenodo DOI of version 1.0.0 (superseded)"
   - type: url
     value: "https://github.com/lenao311/olen-dual-channel-ptychography"
     description: "Source repository"
