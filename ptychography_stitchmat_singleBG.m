@@ -52,7 +52,7 @@ for i = 1:dataNumber
     tempbackground = zeros(M, N, exposureNumber);
 
     for j = 1:exposureNumber
-        S = load(fullfile(posDir, posList(i).name));
+        S = load(fullfile(d(j).folder, d(j).name, 'data', posList(i).name));
         frame = S.data;
         B = load(fullfile(d(j).folder, d(j).name, 'background', BACKGROUND_FILE));
         bg = B.background;

@@ -10,7 +10,7 @@ function run_dataset(name, varargin)
 %   Input layout (unzip the ScienceDB archives into one root; every archive
 %   unpacks to <DataRoot>/<name>/ with the three siblings below):
 %       <DataRoot>/<name>/<recon>/<k>/data/<i>.mat        variable: data
-%       <DataRoot>/<name>/<recon>/<k>/background/<i>.mat  variable: background
+%       <DataRoot>/<name>/<recon>/<k>/background/1.mat    variable: background
 %       <DataRoot>/<name>/circ_<suffix>/<k>/Mosaic_*.tif  empty-beam reference
 %       <DataRoot>/<name>/<recon>.txt                     scan positions, 1 column
 %   <recon>, circ_<suffix> and the text file are looked up in DATASET_CONFIG.

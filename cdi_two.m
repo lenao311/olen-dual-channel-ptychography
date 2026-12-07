@@ -133,31 +133,31 @@ end
 
  
 % dataall = dataall(:,1:2048,:);
-for i = 1:size_data
-    imagesc(log(dataall(:,:,i)))
-    title(i)
-     colorbar
-    pause(0.01)
-end
-
-
-filename = 'F:\dym\20251025\800_focus_2.gif';
-delayTime = 0.001;
-loopCount = Inf;
-for i = 1:size_data
-    figure(1);clf;
-    imagesc(log(dataall(:,:,i)))
-    title(i)
-    drawnow;
-    frame = getframe(gcf);
-    img = frame2im(frame);
-    [imgInd,cmap] = rgb2ind(img,256);
-    if  i == 1
-        imwrite(imgInd,cmap,filename,'gif','LoopCount',loopCount,'DelayTime',delayTime);
-    else
-        imwrite(imgInd,cmap,filename,'gif','WriteMode','append','DelayTime',delayTime);
-    end
-end
+% for i = 1:size_data
+%     imagesc(log(dataall(:,:,i)))
+%     title(i)
+%      colorbar
+%     pause(0.01)
+% end
+% 
+% 
+% filename = 'F:\dym\20251025\800_focus_2.gif';
+% delayTime = 0.001;
+% loopCount = Inf;
+% for i = 1:size_data
+%     figure(1);clf;
+%     imagesc(log(dataall(:,:,i)))
+%     title(i)
+%     drawnow;
+%     frame = getframe(gcf);
+%     img = frame2im(frame);
+%     [imgInd,cmap] = rgb2ind(img,256);
+%     if  i == 1
+%         imwrite(imgInd,cmap,filename,'gif','LoopCount',loopCount,'DelayTime',delayTime);
+%     else
+%         imwrite(imgInd,cmap,filename,'gif','WriteMode','append','DelayTime',delayTime);
+%     end
+% end
 
 % 
 
@@ -254,6 +254,7 @@ end
 % [recoveredobject,recoveredlight,recoveredobject2,recoveredlight2,ESE] =rPIE_0926_two(dataall,step1,step2,loop,a,b,radius,radius2,phi,phi2,pos,pos2,data_probe,resolution,resolution2);
 % 文件名前缀：由 steplength,radius,steplength2,radius2 四参数拼接(当前为 8,58,24,47 -> 8582447)
 % 保存到 F:\dym\data\<日期>_<focus>_data\ 下，文件名为 8582447_recoveredobject.mat 等
+filePrefix = sprintf('%d%d%d%d', steplength, radius, steplength2, radius2);
 saveDataDir = fullfile(OUT_ROOT, SET_NAME);
 if ~exist(saveDataDir,'dir'), mkdir(saveDataDir); end
 save(fullfile(saveDataDir,[filePrefix,'_recoveredobject.mat']),'recoveredobject')
@@ -295,3 +296,4 @@ exportgraphics(hESE, fullfile(saveDataDir,[filePrefix,'_ESE.pdf']), ...
 fprintf('ESE: %d 次迭代, %.4f -> %.4f (降幅 %.1f%%), 已保存 %s\n', ...
         numel(ese_v), ese_v(1), ese_v(end), ...
         100*(ese_v(1)-ese_v(end))/ese_v(1), ...
+        fullfile(saveDataDir,[filePrefix,'_ESE.png']));
