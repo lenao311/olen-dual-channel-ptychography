@@ -2,15 +2,18 @@ cff-version: 1.2.0
 message: "If you use this code, please cite the manuscript below and the archived code release; cite the data record as well when using the raw data."
 title: "Reconstruction and analysis code for: Simultaneous multi-order ptychography for joint characterization of linear and nonlinear optical responses"
 type: software
-version: 1.0.1
-date-released: 2026-12-03
+version: 1.0.2
+date-released: 2026-12-07
 identifiers:
   - type: doi
     value: "10.5281/zenodo.24767571"
     description: "Zenodo concept DOI (always latest version)"
   - type: doi
+    value: "10.5281/zenodo.24938494"
+    description: "Zenodo DOI of version 1.0.2"
+  - type: doi
     value: "10.5281/zenodo.24768502"
-    description: "Zenodo DOI of version 1.0.1"
+    description: "Zenodo DOI of version 1.0.1 (superseded)"
   - type: doi
     value: "10.5281/zenodo.24767572"
     description: "Zenodo DOI of version 1.0.0 (superseded)"

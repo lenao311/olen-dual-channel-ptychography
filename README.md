@@ -238,14 +238,15 @@ If you use this code, please cite the manuscript and the archived code release:
 
 > Deng, Y., & Cao, W. (2026). *Reconstruction and analysis code for
 > "Simultaneous multi-order ptychography for joint characterization of linear
-> and nonlinear optical responses"* (v1.0.1). Zenodo.
-> https://doi.org/10.5281/zenodo.24768502
+> and nonlinear optical responses"* (v1.0.2). Zenodo.
+> https://doi.org/10.5281/zenodo.24938494
 
 The concept DOI https://doi.org/10.5281/zenodo.24767571 always resolves to the
-latest version; the version DOI https://doi.org/10.5281/zenodo.24768502 pins
-v1.0.1 (record: https://zenodo.org/records/24768502), which supersedes
+latest version; the version DOI https://doi.org/10.5281/zenodo.24938494 pins
+v1.0.2 (record: https://zenodo.org/records/24938494), which supersedes
+v1.0.1 (https://doi.org/10.5281/zenodo.24768502) and
 v1.0.0 (https://doi.org/10.5281/zenodo.24767572).
 
 When using the raw diffraction data, cite the ScienceDB dataset record as well
-(DOI to be added once registered), and when `sunwrap.m` is used, cite the
+(DOI 10.57760/sciencedb.01cuc), and when `sunwrap.m` is used, cite the
 phase-unwrapping paper listed in `NOTICE.md`.
